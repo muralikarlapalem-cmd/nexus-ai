@@ -42,11 +42,16 @@ The code is in `rag/llm.py`; the settings are in `rag/config.py`.
 4. Create a ticket. In LangSmith the triage step now shows `ChatOllama` with
    model `nexus-it`. If it shows `ChatOpenAI` after an Ollama call, the
    fallback was used: check `docker compose logs ollama`.
-5. Compare the two models on the same tickets:
+5. Compare the two models on the same test tickets. The evals run from Windows
+   (the `evals` folder isn't mounted in the containers), so `.env.local` needs
+   `OLLAMA_BASE_URL=http://localhost:11434`; without it every Ollama call falls
+   back to OpenAI. In the project folder, with your Python environment active:
    ```
-   docker compose exec api python -m evals.agent_evals
+   python -m evals.agent_evals
    ```
-   Run it once with `LLM_PROVIDER_TRIAGE=` (OpenAI) and once with `ollama`.
+   Run it once with `LLM_PROVIDER_TRIAGE=ollama` and once with the line removed
+   (OpenAI). Each run overwrites `evals/results/agent_results.json`, so note the
+   triage accuracy after each run.
 
 To go back, remove the line (or set it empty) and recreate the containers again.
 
