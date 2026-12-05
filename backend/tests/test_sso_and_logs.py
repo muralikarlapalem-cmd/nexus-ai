@@ -343,7 +343,7 @@ async def test_security_agent_reads_the_logs(fake_loki, monkeypatch):
         def __init__(self, text): self.text = text
         async def ainvoke(self, _args): return self.text
 
-    monkeypatch.setattr(sa, "ChatOpenAI", FakeLLM)
+    monkeypatch.setattr(sa, "get_chat_model", lambda *a, **k: FakeLLM())
     monkeypatch.setattr(sa, "cve_lookup", FakeTool("No CVEs"))
     monkeypatch.setattr(sa, "rag_search", FakeTool("No incidents"))
     seen = fake_loki([("nexus-keycloak", "WARN [org.keycloak.events] type=LOGIN_ERROR error=invalid_user_credentials")])

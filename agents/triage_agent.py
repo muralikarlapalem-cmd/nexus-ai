@@ -11,7 +11,7 @@ Responsibilities:
 """
 
 import json
-from langchain_openai import ChatOpenAI
+from rag.llm import get_chat_model
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from agents.state import TicketState
@@ -51,13 +51,7 @@ async def triage_agent(state: TicketState) -> TicketState:
     LangGraph node: Triage Agent.
     Reads ticket from state, produces structured triage_result, routes to next agent.
     """
-    llm = ChatOpenAI(
-        model=rag_settings.llm_model,
-        temperature=0.0,
-        api_key=rag_settings.openai_api_key,
-        timeout=rag_settings.llm_timeout_seconds,
-        max_retries=rag_settings.llm_max_retries,
-    )
+    llm = get_chat_model("triage", json_mode=True)
 
     # Check SLA status as additional context
     sla_context = await check_sla_status.ainvoke({"ticket_id": state["ticket_id"]})

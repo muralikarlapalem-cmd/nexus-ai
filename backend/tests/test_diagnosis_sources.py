@@ -126,7 +126,7 @@ class FakeLLM:
 def run_diagnosis(monkeypatch):
     """Run the agent with fake KB / web / LLM; returns (state, web_calls)."""
     FakeLLM.prompts = []
-    monkeypatch.setattr(diag, "ChatOpenAI", FakeLLM)
+    monkeypatch.setattr(diag, "get_chat_model", lambda *a, **k: FakeLLM())
     monkeypatch.setattr(diag, "check_sla_status",
                         SimpleNamespace(ainvoke=lambda _: asyncio.sleep(0, result="SLA ok")))
 

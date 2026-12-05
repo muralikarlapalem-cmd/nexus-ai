@@ -61,6 +61,23 @@ class RAGSettings(BaseSettings):
     llm_max_retries: int = 2
     max_tokens: int = 1024
 
+    # ── LLM provider per task (see rag/llm.py) ────────────────
+    # openai | ollama. LLM_PROVIDER is the default for every task
+    # (ollama = local mode); a task's own setting overrides it, empty = default.
+    llm_provider: str = "openai"
+    llm_provider_answer: str = ""         # AI Knowledge Query answers
+    llm_provider_web_check: str = ""      # yes/no "is this an IT question" check
+    llm_provider_triage: str = ""         # Triage Agent
+    llm_provider_diagnosis: str = ""      # Diagnosis Agent
+    llm_provider_security: str = ""       # Security Agent
+    llm_provider_runbook: str = ""        # Knowledge Agent's runbook writer
+    ollama_llm_model: str = "nexus-it"    # fine-tuned Llama-3.2-3B (see fine_tuning/)
+    ollama_num_ctx: int = 4096            # context window for Ollama calls
+    ollama_keep_alive: str = "30m"        # keep the model loaded between calls
+    ollama_timeout_seconds: float = 120.0 # local CPU inference is slower than the API
+    # A failed or timed-out Ollama call is sent to OpenAI (needs OPENAI_API_KEY)
+    llm_fallback_to_openai: bool = True
+
     # ── Log search (Security Agent's scan_system_logs) ───────
     # Loki holds the logs of the NEXUS containers (collected by Alloy).
     loki_url: str = "http://loki:3100"

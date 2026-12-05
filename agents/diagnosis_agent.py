@@ -9,7 +9,7 @@ internal documents and web pages it was based on
 """
 
 import json
-from langchain_openai import ChatOpenAI
+from rag.llm import get_chat_model
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from agents.state import TicketState
@@ -61,13 +61,7 @@ def _sources_text(kb_sources: list[str], web_sources: list[dict]) -> str:
 
 async def diagnosis_agent(state: TicketState) -> TicketState:
     """LangGraph node: Diagnosis Agent."""
-    llm = ChatOpenAI(
-        model=rag_settings.llm_model,
-        temperature=0.0,
-        api_key=rag_settings.openai_api_key,
-        timeout=rag_settings.llm_timeout_seconds,
-        max_retries=rag_settings.llm_max_retries,
-    )
+    llm = get_chat_model("diagnosis", json_mode=True)
 
     triage = state.get("triage_result", {})
     category = triage.get("category", state["category"])

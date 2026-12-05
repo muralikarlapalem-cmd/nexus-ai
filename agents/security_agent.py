@@ -12,7 +12,7 @@ Responsibilities:
 """
 
 import json
-from langchain_openai import ChatOpenAI
+from rag.llm import get_chat_model
 from langchain_core.messages import HumanMessage, SystemMessage
 
 from agents.state import TicketState
@@ -60,13 +60,7 @@ def _detect_pii(text: str) -> tuple[bool, list[str]]:
 
 async def security_agent(state: TicketState) -> TicketState:
     """LangGraph node: Security Agent."""
-    llm = ChatOpenAI(
-        model=rag_settings.llm_model,
-        temperature=0.0,
-        api_key=rag_settings.openai_api_key,
-        timeout=rag_settings.llm_timeout_seconds,
-        max_retries=rag_settings.llm_max_retries,
-    )
+    llm = get_chat_model("security", json_mode=True)
 
     triage = state.get("triage_result", {})
     keywords = triage.get("keywords", [])

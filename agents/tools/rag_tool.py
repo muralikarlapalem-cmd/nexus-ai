@@ -104,14 +104,9 @@ async def generate_runbook(ticket_summary: str, resolution_steps: str, category:
         resolution_steps: Step-by-step resolution that worked
         category: Ticket category (network, database, etc.)
     """
-    from langchain_openai import ChatOpenAI
-    from rag.config import rag_settings
+    from rag.llm import get_chat_model
 
-    llm = ChatOpenAI(
-        model=rag_settings.llm_model,
-        temperature=0.2,
-        api_key=rag_settings.openai_api_key,
-    )
+    llm = get_chat_model("runbook", temperature=0.2)
 
     prompt = f"""Generate a concise, reusable runbook in Markdown format for the following resolved IT issue.
 Include: Overview, Symptoms, Prerequisites, Step-by-step Resolution, and Verification.

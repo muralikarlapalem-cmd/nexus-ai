@@ -19,7 +19,7 @@ The pipeline is designed to be called by:
 import re
 from typing import Any, AsyncIterator
 
-from langchain_openai import ChatOpenAI
+from langchain_core.runnables import Runnable
 from langchain_core.documents import Document
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.output_parsers import StrOutputParser
@@ -30,6 +30,7 @@ from loguru import logger
 from rag.config import rag_settings
 from rag.ingestion.chunker import chunk_documents
 from rag.ingestion.embedder import embed_chunks
+from rag.llm import get_chat_model
 from rag.retrieval.bm25_store import get_bm25_store
 from rag.retrieval.hybrid_search import hybrid_search
 from rag.retrieval.reranker import rerank_async
@@ -40,15 +41,13 @@ from rag.retrieval.vector_store import ensure_collection, upsert_chunks
 #  LLM
 # ─────────────────────────────────────────────────────────────
 
-def _get_llm(streaming: bool = False) -> ChatOpenAI:
-    return ChatOpenAI(
-        model=rag_settings.llm_model,
+def _get_llm(streaming: bool = False) -> Runnable:
+    """The answer model: OpenAI or Ollama, per LLM_PROVIDER_ANSWER (see rag/llm.py)."""
+    return get_chat_model(
+        "answer",
         temperature=rag_settings.llm_temperature,
         max_tokens=rag_settings.max_tokens,
-        api_key=rag_settings.openai_api_key,
         streaming=streaming,
-        timeout=rag_settings.llm_timeout_seconds,
-        max_retries=rag_settings.llm_max_retries,
     )
 
 
@@ -208,8 +207,7 @@ async def _needs_web_search(query: str) -> bool:
     when the knowledge base had no answer. On any failure, search anyway.
     """
     try:
-        llm = ChatOpenAI(model=rag_settings.llm_model, temperature=0, max_tokens=2,
-                         api_key=rag_settings.openai_api_key, timeout=10)
+        llm = get_chat_model("web_check", max_tokens=2, timeout=10)
         reply = await llm.ainvoke(WEB_CHECK_PROMPT.format(question=query[:1000]))
         return not reply.content.strip().upper().startswith("NO")
     except Exception as e:
