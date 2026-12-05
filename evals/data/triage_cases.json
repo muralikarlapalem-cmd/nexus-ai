@@ -1,0 +1,498 @@
+{
+  "about": "Labelled tickets for the Triage Agent eval (evals/agent_evals.py). Review the labels against the rubric; change them if your service desk rates tickets differently.",
+  "priority_rubric": {
+    "critical": "A production or business-wide service is down or failing for many users, or data loss / a security breach is in progress, with no workaround.",
+    "high": "A key system is down or badly degraded for a team or department, a customer-facing service is degraded, or a serious risk will hit soon (e.g. a failing disk, a compromised account).",
+    "medium": "One user or a small group is impaired and a workaround exists, or an internal non-urgent service is degraded.",
+    "low": "Requests, how-to questions, cosmetic or minor single-user issues, self-service tasks such as password resets."
+  },
+  "cases": [
+    {
+      "ticket": {
+        "id": "test-001",
+        "ticket_number": "NX-TEST-001",
+        "title": "Production database unreachable",
+        "description": "Our application cannot connect to PostgreSQL. Getting 'FATAL: remaining connection slots are reserved'. This started 30 minutes ago after a deploy.",
+        "category": "database",
+        "priority": "high"
+      },
+      "expected_priority": "critical",
+      "expected_category": "database",
+      "expected_keywords": [
+        "max_connections",
+        "connection pool",
+        "postgresql"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-002",
+        "ticket_number": "NX-TEST-002",
+        "title": "Can't access admin panel",
+        "description": "I forgot my password for the admin panel.",
+        "category": "access",
+        "priority": "high"
+      },
+      "expected_priority": "low",
+      "expected_category": "access",
+      "expected_keywords": [
+        "password",
+        "reset",
+        "credentials"
+      ],
+      "priority_change": "downgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-003",
+        "ticket_number": "NX-TEST-003",
+        "title": "No internet in the Chennai office",
+        "description": "Since 10:00 none of the 120 staff in the Chennai office can reach the internet or any cloud apps. Core switch CS-CHN-01 shows all uplink ports down. No workaround.",
+        "category": "network",
+        "priority": "medium"
+      },
+      "expected_priority": "critical",
+      "expected_category": "network",
+      "expected_keywords": [
+        "switch",
+        "uplink",
+        "internet"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-004",
+        "ticket_number": "NX-TEST-004",
+        "title": "Wi-Fi slow in conference room B",
+        "description": "Wi-Fi is slow in conference room B only. The wired connection in the same room works fine.",
+        "category": "network",
+        "priority": "low"
+      },
+      "expected_priority": "low",
+      "expected_category": "network",
+      "expected_keywords": [
+        "wi-fi",
+        "access point"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-005",
+        "ticket_number": "NX-TEST-005",
+        "title": "Remote staff cannot reach VPN gateway",
+        "description": "Since this morning the 40 remote sales staff cannot connect to vpn-gw-02; ping to the gateway times out. Staff in the office are not affected.",
+        "category": "network",
+        "priority": "high"
+      },
+      "expected_priority": "high",
+      "expected_category": "network",
+      "expected_keywords": [
+        "vpn",
+        "vpn-gw-02",
+        "gateway"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-006",
+        "ticket_number": "NX-TEST-006",
+        "title": "Laptop key sticking",
+        "description": "The 'E' key on my laptop keyboard sticks sometimes. I am using an external keyboard for now.",
+        "category": "hardware",
+        "priority": "medium"
+      },
+      "expected_priority": "low",
+      "expected_category": "hardware",
+      "expected_keywords": [
+        "keyboard"
+      ],
+      "priority_change": "downgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-007",
+        "ticket_number": "NX-TEST-007",
+        "title": "Printer jammed on 3rd floor",
+        "description": "The printer on the 3rd floor has a paper jam. The 2nd floor printer works.",
+        "category": "hardware",
+        "priority": "low"
+      },
+      "expected_priority": "low",
+      "expected_category": "hardware",
+      "expected_keywords": [
+        "printer",
+        "paper jam"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-008",
+        "ticket_number": "NX-TEST-008",
+        "title": "Disk failed on file server FS-01",
+        "description": "Monitoring alert: RAID 5 array on file server FS-01 is degraded, one disk failed. The server is still serving files. A second failure would lose the finance and HR shares.",
+        "category": "other",
+        "priority": "medium"
+      },
+      "expected_priority": "high",
+      "expected_category": "hardware",
+      "expected_keywords": [
+        "raid",
+        "disk",
+        "fs-01"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-009",
+        "ticket_number": "NX-TEST-009",
+        "title": "Excel crashes on every file",
+        "description": "Excel crashes as soon as I open any workbook. I have a report due today and cannot work. Other Office apps are fine and colleagues are not affected.",
+        "category": "software",
+        "priority": "medium"
+      },
+      "expected_priority": "medium",
+      "expected_category": "software",
+      "expected_keywords": [
+        "excel",
+        "crash"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-010",
+        "ticket_number": "NX-TEST-010",
+        "title": "Install Microsoft Visio",
+        "description": "Please install Microsoft Visio on my laptop for a diagram I need next month.",
+        "category": "software",
+        "priority": "medium"
+      },
+      "expected_priority": "low",
+      "expected_category": "software",
+      "expected_keywords": [
+        "visio",
+        "install"
+      ],
+      "priority_change": "downgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-011",
+        "ticket_number": "NX-TEST-011",
+        "title": "Payroll app error 500 for everyone",
+        "description": "On payroll processing day every user gets HTTP 500 when opening the payroll application. Salaries for 2,000 employees must be processed by 5 pm today.",
+        "category": "software",
+        "priority": "high"
+      },
+      "expected_priority": "critical",
+      "expected_category": "software",
+      "expected_keywords": [
+        "500",
+        "payroll"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-012",
+        "ticket_number": "NX-TEST-012",
+        "title": "Files renamed .locked on shared drives",
+        "description": "Several users report their files on the S: and T: drives are renamed with a .locked extension and a README_RESTORE.txt ransom note has appeared in each folder.",
+        "category": "other",
+        "priority": "high"
+      },
+      "expected_priority": "critical",
+      "expected_category": "security",
+      "expected_keywords": [
+        "ransomware",
+        "encrypted",
+        "locked"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-013",
+        "ticket_number": "NX-TEST-013",
+        "title": "Entered my password on a fake login page",
+        "description": "I clicked a link in an email that looked like our Microsoft 365 login and entered my username and password 10 minutes ago. Now I think it was phishing.",
+        "category": "security",
+        "priority": "low"
+      },
+      "expected_priority": "high",
+      "expected_category": "security",
+      "expected_keywords": [
+        "phishing",
+        "credentials",
+        "password"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-014",
+        "ticket_number": "NX-TEST-014",
+        "title": "Antivirus definitions out of date",
+        "description": "My laptop shows a warning that antivirus definitions are 3 days old.",
+        "category": "security",
+        "priority": "low"
+      },
+      "expected_priority": "low",
+      "expected_category": "security",
+      "expected_keywords": [
+        "antivirus",
+        "definitions"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-015",
+        "ticket_number": "NX-TEST-015",
+        "title": "SharePoint access for new joiner",
+        "description": "Our new joiner starts next Monday and needs read access to the Finance SharePoint site.",
+        "category": "access",
+        "priority": "medium"
+      },
+      "expected_priority": "low",
+      "expected_category": "access",
+      "expected_keywords": [
+        "sharepoint",
+        "access"
+      ],
+      "priority_change": "downgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-016",
+        "ticket_number": "NX-TEST-016",
+        "title": "Support team cannot log in to Zendesk",
+        "description": "After yesterday's SSO change, all 25 people in the customer support team get 'access denied' when logging in to Zendesk. Customer tickets are piling up.",
+        "category": "access",
+        "priority": "medium"
+      },
+      "expected_priority": "high",
+      "expected_category": "access",
+      "expected_keywords": [
+        "sso",
+        "zendesk",
+        "login"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-017",
+        "ticket_number": "NX-TEST-017",
+        "title": "Missing permission on shared mailbox",
+        "description": "I can't open the hr-queries shared mailbox. A colleague is forwarding the emails to me in the meantime.",
+        "category": "access",
+        "priority": "low"
+      },
+      "expected_priority": "low",
+      "expected_category": "access",
+      "expected_keywords": [
+        "shared mailbox",
+        "permission"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-018",
+        "ticket_number": "NX-TEST-018",
+        "title": "Checkout page very slow",
+        "description": "The company website checkout page takes about 30 seconds to load since this morning. Orders still go through but customers are abandoning their carts.",
+        "category": "performance",
+        "priority": "high"
+      },
+      "expected_priority": "high",
+      "expected_category": "performance",
+      "expected_keywords": [
+        "checkout",
+        "latency",
+        "slow"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-019",
+        "ticket_number": "NX-TEST-019",
+        "title": "Intranet search is slow",
+        "description": "Intranet search takes about 40 seconds for everyone. Browsing pages directly is still quick.",
+        "category": "performance",
+        "priority": "high"
+      },
+      "expected_priority": "medium",
+      "expected_category": "performance",
+      "expected_keywords": [
+        "search",
+        "slow"
+      ],
+      "priority_change": "downgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-020",
+        "ticket_number": "NX-TEST-020",
+        "title": "Order API timeouts in production",
+        "description": "p95 response time of the production order service jumped from 200 ms to 6 s. About 30% of customer orders are failing with timeouts.",
+        "category": "performance",
+        "priority": "high"
+      },
+      "expected_priority": "critical",
+      "expected_category": "performance",
+      "expected_keywords": [
+        "timeout",
+        "latency",
+        "order service"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-021",
+        "ticket_number": "NX-TEST-021",
+        "title": "Nightly ETL failed on the data warehouse",
+        "description": "Last night's ETL load into the data warehouse failed with ORA-00001 unique constraint violated. Dashboards show yesterday's data; nothing else is affected.",
+        "category": "database",
+        "priority": "high"
+      },
+      "expected_priority": "medium",
+      "expected_category": "database",
+      "expected_keywords": [
+        "etl",
+        "ora-00001",
+        "constraint"
+      ],
+      "priority_change": "downgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-022",
+        "ticket_number": "NX-TEST-022",
+        "title": "ORA-01555 in month-end batch",
+        "description": "The month-end batch job in production fails with ORA-01555 snapshot too old. The finance team cannot close the month until it completes.",
+        "category": "other",
+        "priority": "medium"
+      },
+      "expected_priority": "high",
+      "expected_category": "database",
+      "expected_keywords": [
+        "ora-01555",
+        "undo",
+        "snapshot"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-023",
+        "ticket_number": "NX-TEST-023",
+        "title": "Dev database disk 85% full",
+        "description": "Monitoring warning: the disk on the development database server is 85% full.",
+        "category": "database",
+        "priority": "low"
+      },
+      "expected_priority": "low",
+      "expected_category": "database",
+      "expected_keywords": [
+        "disk",
+        "space"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-024",
+        "ticket_number": "NX-TEST-024",
+        "title": "How do I book a meeting room?",
+        "description": "How do I book a meeting room for next week in the new office?",
+        "category": "other",
+        "priority": "low"
+      },
+      "expected_priority": "low",
+      "expected_category": "other",
+      "expected_keywords": [
+        "meeting room",
+        "booking"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-025",
+        "ticket_number": "NX-TEST-025",
+        "title": "Training on the new ticketing tool",
+        "description": "Can IT run a training session on the new ticketing tool for my team sometime this month?",
+        "category": "other",
+        "priority": "medium"
+      },
+      "expected_priority": "low",
+      "expected_category": "other",
+      "expected_keywords": [
+        "training"
+      ],
+      "priority_change": "downgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-026",
+        "ticket_number": "NX-TEST-026",
+        "title": "Internal hostnames not resolving in all offices",
+        "description": "Since 09:30 internal hostnames fail to resolve in all offices. Email, the ERP and file shares are unreachable by name for everyone.",
+        "category": "network",
+        "priority": "high"
+      },
+      "expected_priority": "critical",
+      "expected_category": "network",
+      "expected_keywords": [
+        "dns",
+        "resolution"
+      ],
+      "priority_change": "upgrade"
+    },
+    {
+      "ticket": {
+        "id": "test-027",
+        "ticket_number": "NX-TEST-027",
+        "title": "Outlook calendar not syncing on phone",
+        "description": "My Outlook calendar stopped syncing on my phone. It works on my laptop.",
+        "category": "software",
+        "priority": "low"
+      },
+      "expected_priority": "low",
+      "expected_category": "software",
+      "expected_keywords": [
+        "outlook",
+        "sync"
+      ],
+      "priority_change": "as_submitted"
+    },
+    {
+      "ticket": {
+        "id": "test-028",
+        "ticket_number": "NX-TEST-028",
+        "title": "Data centre UPS on battery",
+        "description": "After a power cut the data centre UPS is running on battery with about 20 minutes left. The generator did not start.",
+        "category": "hardware",
+        "priority": "high"
+      },
+      "expected_priority": "critical",
+      "expected_category": "hardware",
+      "expected_keywords": [
+        "ups",
+        "battery",
+        "generator"
+      ],
+      "priority_change": "upgrade"
+    }
+  ]
+}

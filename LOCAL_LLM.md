@@ -48,20 +48,29 @@ The code is in `rag/llm.py`; the settings are in `rag/config.py`.
    than 200, or a time of 2 minutes or more means OpenAI answered instead.
    In LangSmith the triage step shows `ChatOllama` with model `nexus-it`, or
    `ChatOpenAI` after a failed Ollama call.
-5. Compare the two models on the same test tickets. The `evals` folder isn't
-   part of the running containers, so start a temporary `api` container with it
-   added. It has every package installed and reaches Ollama and the database by
-   their Docker names:
+5. Compare the two models on the same 28 labelled test tickets
+   (`evals/data/triage_cases.json`, with the priority rubric used to label them).
+   The `evals` folder isn't part of the running containers, so start a temporary
+   `api` container with it added. It has every package installed and reaches
+   Ollama and the database by their Docker names:
    ```
    docker compose run --rm -v "%cd%\evals:/evals" api python -m evals.agent_evals
    ```
    `run --rm` removes the container when the eval finishes; the running app is
-   not touched. Results go to `evals\results\agent_results.json`.
+   not touched. On Ollama the 28 tickets take a few minutes.
 
-   Run it once with `LLM_PROVIDER_TRIAGE=ollama` in `.env`, note the triage
-   accuracy, then change the line to `# LLM_PROVIDER_TRIAGE=ollama` (OpenAI) and
-   run it again. `run` reads `.env` each time, so no restart is needed between
-   the two runs. Each run overwrites the results file, so note the number first.
+   Run it once with `LLM_PROVIDER_TRIAGE=ollama` in `.env`, then change the line
+   to `# LLM_PROVIDER_TRIAGE=ollama` (OpenAI) and run it again. `run` reads
+   `.env` each time, so no restart is needed between the two runs.
+
+   Each run ends with a summary table. After the second run it shows both
+   providers: tickets with both fields right, category and priority accuracy,
+   priority right when triage had to raise, lower or keep the user's priority,
+   and the average seconds per ticket. Each provider's last run is kept in
+   `evals\results\agent_results_triage_ollama.json` and `..._openai.json`.
+   The run ends with "below 70% threshold" and a Docker tip about a compose
+   error when accuracy is under 70%; that is the eval's own pass mark, not an
+   error.
 
    (To run the eval from Windows Python instead, activate `backend\.venv` and
    add `OLLAMA_BASE_URL=http://localhost:11434` to `.env.local`; otherwise every
