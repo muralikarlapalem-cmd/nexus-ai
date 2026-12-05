@@ -39,19 +39,33 @@ The code is in `rag/llm.py`; the settings are in `rag/config.py`.
    ```
    docker compose up -d --force-recreate api celery-worker
    ```
-4. Create a ticket. In LangSmith the triage step now shows `ChatOllama` with
-   model `nexus-it`. If it shows `ChatOpenAI` after an Ollama call, the
-   fallback was used: check `docker compose logs ollama`.
-5. Compare the two models on the same test tickets. The evals run from Windows
-   (the `evals` folder isn't mounted in the containers), so `.env.local` needs
-   `OLLAMA_BASE_URL=http://localhost:11434`; without it every Ollama call falls
-   back to OpenAI. In the project folder, with your Python environment active:
+4. Create a ticket, then check that triage reached Ollama:
    ```
-   python -m evals.agent_evals
+   docker compose logs ollama --since 15m | findstr "api/chat"
    ```
-   Run it once with `LLM_PROVIDER_TRIAGE=ollama` and once with the line removed
-   (OpenAI). Each run overwrites `evals/results/agent_results.json`, so note the
-   triage accuracy after each run.
+   A line like `[GIN] ... | 200 | 13.7s | ... | POST "/api/chat"` means the
+   local model answered (Docker log times are UTC). No line, a status other
+   than 200, or a time of 2 minutes or more means OpenAI answered instead.
+   In LangSmith the triage step shows `ChatOllama` with model `nexus-it`, or
+   `ChatOpenAI` after a failed Ollama call.
+5. Compare the two models on the same test tickets. The `evals` folder isn't
+   part of the running containers, so start a temporary `api` container with it
+   added. It has every package installed and reaches Ollama and the database by
+   their Docker names:
+   ```
+   docker compose run --rm -v "%cd%\evals:/evals" api python -m evals.agent_evals
+   ```
+   `run --rm` removes the container when the eval finishes; the running app is
+   not touched. Results go to `evals\results\agent_results.json`.
+
+   Run it once with `LLM_PROVIDER_TRIAGE=ollama` in `.env`, note the triage
+   accuracy, then change the line to `# LLM_PROVIDER_TRIAGE=ollama` (OpenAI) and
+   run it again. `run` reads `.env` each time, so no restart is needed between
+   the two runs. Each run overwrites the results file, so note the number first.
+
+   (To run the eval from Windows Python instead, activate `backend\.venv` and
+   add `OLLAMA_BASE_URL=http://localhost:11434` to `.env.local`; otherwise every
+   Ollama call falls back to OpenAI.)
 
 To go back, remove the line (or set it empty) and recreate the containers again.
 
