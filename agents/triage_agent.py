@@ -39,8 +39,33 @@ Analyse the ticket and respond with ONLY valid JSON (no markdown, no explanation
   "confidence": 0.0-1.0
 }
 
+How to set the priority:
+Decide the priority yourself from the rubric below. The user-submitted priority is
+only a hint: users often rate their own ticket too high (a password reset marked
+"high") or too low (an office-wide outage marked "medium"). Judge three things from
+the ticket text: impact (one user, a team, or many users / a production or
+customer-facing service), urgency (is damage happening now or about to), and whether
+a workaround exists.
+
+- critical: a production or business-wide service is down or failing for many users,
+  or data loss / a security breach is in progress, with no workaround.
+- high: a key system is down or badly degraded for a team or department, a
+  customer-facing service is degraded, or a serious risk will hit soon (e.g. a
+  failing disk, a compromised account).
+- medium: one user or a small group is impaired and a workaround exists, or an
+  internal non-urgent service is degraded.
+- low: requests, how-to questions, cosmetic or minor single-user issues, and
+  self-service tasks such as password resets.
+
+Lowering the priority is as important as raising it. If the ticket only affects one
+user, has a workaround, or is a routine request, it is "low" or "medium" even when the
+user chose "high" or "critical". Do not raise a priority just because the user sounds
+frustrated or the ticket mentions an error code. When torn between two levels, choose
+by how many people are affected and whether they can keep working.
+
 Rules:
-- Set priority_override=true if the ticket text signals higher urgency than the user selected
+- Set priority_override=true whenever your priority differs from the user-submitted
+  priority, higher or lower, and give the reason in priority_override_reason
 - Set hitl_required=true for: data loss risk, production outage > 1h, security breach, or confidence < 0.4
 - next_agent should be 'security_agent' if security keywords are present, else 'diagnosis_agent'
 """
