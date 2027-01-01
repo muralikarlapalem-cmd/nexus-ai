@@ -310,6 +310,9 @@ async def _gather_context(
         ),
         "sources": sources,
         "docs_retrieved": len(docs),
+        # Full texts the LLM was given, for the RAG eval (rag_query include_contexts)
+        "contexts": [d.page_content for d, _ in docs] + [r["content"] for r in web_results],
+        "context_sources": [s["source"] for s in sources],
     }
 
 
@@ -354,6 +357,7 @@ async def rag_query(
     category_filter: str | None = None,
     collection_name: str | None = None,
     return_sources: bool = True,
+    include_contexts: bool = False,
 ) -> dict[str, Any]:
     """
     Full RAG query: knowledge base → (web fallback) → LLM answer.
@@ -370,13 +374,18 @@ async def rag_query(
     ctx = await _gather_context(query, tenant_id, source_type_filter, category_filter, collection_name)
     response = await _get_llm().ainvoke(ctx["messages"])
     sources, basis = cited_sources(response.content, ctx["sources"])
-    return {
+    result = {
         "answer": response.content,
         "sources": sources if return_sources else [],
         "basis": basis,
         "query": query,
         "docs_retrieved": ctx["docs_retrieved"],
     }
+    if include_contexts:
+        # Everything retrieved (not only what the answer cites), in full
+        result["contexts"] = ctx["contexts"]
+        result["context_sources"] = ctx["context_sources"]
+    return result
 
 
 async def rag_query_stream(

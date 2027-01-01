@@ -1,0 +1,392 @@
+{
+  "about": "Golden questions for the RAG eval (evals/rag_evals.py). Each answer is taken from a document that is in the knowledge base: the two runbooks in rag/sample_docs or resolved tickets and the runbooks generated from them. expected_sources lists the documents that contain the answer; the eval reports how often one of them was retrieved. Edit or add questions as the knowledge base grows.",
+  "version": 1,
+  "items": [
+    {
+      "id": "db-01",
+      "question": "The app can't connect to PostgreSQL. What should I check first?",
+      "ground_truth": "Check that Postgres is running with 'sudo systemctl status postgresql', test it with 'pg_isready -h localhost -U nexus -d nexusai', and confirm it is listening on port 5432 with 'ss -tlnp | grep 5432'.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-02",
+      "question": "Postgres log says 'no pg_hba.conf entry for host'. How do I fix it?",
+      "ground_truth": "Check the PostgreSQL log, then edit /etc/postgresql/16/main/pg_hba.conf to add an entry for the app server (host nexusai nexus <app-server-ip>/32 scram-sha-256) and reload PostgreSQL with 'sudo systemctl reload postgresql'.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-03",
+      "question": "How do I see how many PostgreSQL connections are in use compared to max_connections?",
+      "ground_truth": "Count connections by state from pg_stat_activity (SELECT count(*), state FROM pg_stat_activity GROUP BY state) and compare the used count with the max_connections setting from pg_settings.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-04",
+      "question": "We hit the max connections limit in Postgres. How can I free up connections quickly?",
+      "ground_truth": "Terminate idle connections older than 10 minutes with pg_terminate_backend(pid) on rows from pg_stat_activity where state = 'idle' and query_start < NOW() - INTERVAL '10 minutes'.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-05",
+      "question": "How do I tell whether the PgBouncer pool is exhausted, and what is the fix?",
+      "ground_truth": "Run 'SHOW POOLS;' on the PgBouncer admin console (psql -h localhost -p 6432 -U pgbouncer pgbouncer); cl_waiting greater than 0 means clients are waiting. Increase pool_size in /etc/pgbouncer/pgbouncer.ini.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-06",
+      "question": "Database CPU is high and queries are slow. How do I find the long-running queries?",
+      "ground_truth": "Query pg_stat_activity for pid, duration (now() - query_start), query and state where the query has run longer than 5 minutes, ordered by duration descending.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-07",
+      "question": "How do I stop a blocking query in PostgreSQL?",
+      "ground_truth": "Use SELECT pg_cancel_backend(<pid>) for a graceful cancel, or SELECT pg_terminate_backend(<pid>) to hard-kill the backend.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-08",
+      "question": "The Postgres server disk is filling up with WAL files. What do I do?",
+      "ground_truth": "Check disk usage with 'df -h /var/lib/postgresql/' and 'du -sh' on the pg_wal directory, check pg_replication_slots for slots holding WAL, drop an unused slot with pg_drop_replication_slot only after confirming with the DBA Lead, then run CHECKPOINT to flush WAL.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-09",
+      "question": "Is it safe to drop a replication slot to recover disk space?",
+      "ground_truth": "Only after confirming with the DBA Lead: dropping a replication slot means that replica needs a full re-sync.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-10",
+      "question": "Replication lag is over 60 seconds. How do I investigate?",
+      "ground_truth": "On the primary, query pg_stat_replication for sent/write/flush/replay LSNs and write_lag, flush_lag and replay_lag. If lag is growing, check replica load with top and iostat -x 1, check network bandwidth between primary and replica, and consider rebuilding the replica if it is more than 1 GB behind.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-11",
+      "question": "How do I take a manual backup of the nexusai database, and what if we need point-in-time recovery?",
+      "ground_truth": "Take a manual backup with 'pg_dump -U nexus nexusai > backup_$(date +%Y%m%d).sql'; backups are listed with 'aws s3 ls s3://nexus-db-backups/'. For point-in-time recovery, page the DBA on-call immediately.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "db-12",
+      "question": "How can I look for missing indexes on the tickets table?",
+      "ground_truth": "Query pg_stats for the tickets table (schemaname, tablename, attname, n_distinct, correlation) where n_distinct > 100, ordered by n_distinct descending.",
+      "expected_sources": [
+        "database_runbook.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "net-01",
+      "question": "A server stopped responding to ping. What are the diagnosis steps?",
+      "ground_truth": "Verify the server is powered on (aws ec2 describe-instance-status), test ping and traceroute from the bastion, check Security Group / firewall inbound rules for the required ports, verify the subnet route table, and check NACLs for both inbound and outbound rules.",
+      "expected_sources": [
+        "network_runbook.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-02",
+      "question": "Which firewall ports are commonly missing when a server can't be reached?",
+      "ground_truth": "Common missing Security Group rules are TCP 22 (SSH), TCP 443 (HTTPS) and TCP 5432 (Postgres).",
+      "expected_sources": [
+        "network_runbook.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-03",
+      "question": "Why do I need to check both inbound and outbound rules on network ACLs?",
+      "ground_truth": "NACLs are stateless, so both inbound and outbound rules must allow the traffic.",
+      "expected_sources": [
+        "network_runbook.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-04",
+      "question": "How do I fix an unreachable server once I know the cause?",
+      "ground_truth": "Firewall block: add an inbound Security Group rule for the source IP/CIDR. Missing route: add a route to the Internet Gateway or NAT Gateway. NACL deny: add an allow rule at a lower priority than the deny. Crashed server: start the EC2 instance from the console or with 'aws ec2 start-instances'.",
+      "expected_sources": [
+        "network_runbook.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-05",
+      "question": "When should an unreachable-server incident be escalated, and to whom?",
+      "ground_truth": "If it is unresolved in 30 minutes, escalate to the Network Team Lead on Slack #network-oncall.",
+      "expected_sources": [
+        "network_runbook.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-06",
+      "question": "We see more than 2% packet loss. How do I find where it happens?",
+      "ground_truth": "Run 'mtr --report --report-cycles 100 <destination-ip>' and look for loss at a specific hop; the problem is upstream of that hop. For internal hop loss contact the cloud provider; for last-hop loss check the server NIC and OS network config (ip link, ethtool eth0).",
+      "expected_sources": [
+        "network_runbook.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-07",
+      "question": "Internal hostnames like api.internal.nexus.ai won't resolve. How do I fix DNS?",
+      "ground_truth": "Diagnose with nslookup and dig against 8.8.8.8 and the internal DNS server. Check /etc/resolv.conf points to the internal DNS (10.0.0.2), restart systemd-resolved, flush the cache with 'sudo resolvectl flush-caches', and if internal DNS is down fail over to 8.8.8.8 temporarily and page the DNS team.",
+      "expected_sources": [
+        "network_runbook.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-08",
+      "question": "What are the response and resolution targets for critical and high priority network incidents?",
+      "ground_truth": "CRITICAL: 15 minutes response, 4 hours resolution. HIGH: 30 minutes response, 8 hours resolution. (MEDIUM: 2 hours response, 24 hours resolution.)",
+      "expected_sources": [
+        "network_runbook.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "ora-01",
+      "question": "We get ORA-01555 snapshot too old. How do we resolve it?",
+      "ground_truth": "ORA-01555 is caused by long-running queries or insufficient undo tablespace. Check the undo tablespace size in dba_data_files (UNDOTBS1), increase it with ALTER DATABASE DATAFILE ... RESIZE if it is too small, and identify and optimise long-running queries from v$sql ordered by elapsed_time.",
+      "expected_sources": [
+        "NX-2026-00123",
+        "NX-2026-00070",
+        "auto_NX-2026-00123.md",
+        "auto_NX-2026-00070.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "ora-02",
+      "question": "The order service is failing with ORA-00060 deadlock detected. What should we do?",
+      "ground_truth": "The deadlock comes from transactions taking locks on the same resources in an inconsistent order. Identify the active sessions in v$session, analyse the deadlock using v$lock (request > 0), and change the application logic so locks are always acquired in a consistent order.",
+      "expected_sources": [
+        "NX-2026-00127",
+        "auto_NX-2026-00127.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "ora-03",
+      "question": "Oracle won't start: ORA-01034 and ORA-07625, SGA not allocated. How do I fix it?",
+      "ground_truth": "The SGA has too little memory. Check it with SHOW PARAMETER SGA, increase it with ALTER SYSTEM SET SGA_TARGET=<size> SCOPE=SPFILE, then restart the database (SHUTDOWN IMMEDIATE; STARTUP).",
+      "expected_sources": [
+        "NX-2026-00062",
+        "NX-2026-00067",
+        "NX-2026-00128",
+        "auto_NX-2026-00062.md",
+        "auto_NX-2026-00067.md",
+        "auto_NX-2026-00128.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "ora-04",
+      "question": "A user gets ORA-01031 insufficient privileges. How is that resolved?",
+      "ground_truth": "The user lacks the privilege for the operation. Check their current privileges (e.g. USER_SYS_PRIVS) and grant the required privilege with GRANT <privilege> TO <user>.",
+      "expected_sources": [
+        "NX-2026-00065",
+        "auto_NX-2026-00065.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "ora-05",
+      "question": "Oracle is throwing ORA-09925 and ORA-09967. What is the usual fix?",
+      "ground_truth": "These were traced to configuration/resource limits, likely too little SGA memory: check SHOW PARAMETER SGA, raise SGA_TARGET in the spfile, and restart the database.",
+      "expected_sources": [
+        "NX-2026-00066",
+        "auto_NX-2026-00066.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "ora-06",
+      "question": "How do I set up my phone to receive Oracle alert messages?",
+      "ground_truth": "Make sure the Oracle alert system sends notifications to the phone by setting up the mobile notification channel in Oracle Management Cloud, and check the phone's notification settings so alerts are enabled.",
+      "expected_sources": [
+        "NX-2026-00126",
+        "auto_NX-2026-00126.md"
+      ],
+      "category": "database"
+    },
+    {
+      "id": "net-09",
+      "question": "About 20 users get 'authentication failed' on vpn-gw-02 but the office network works. What should we check?",
+      "ground_truth": "Verify the users' credentials, check the VPN gateway configuration (show running-config vpn-gw-02), restart the VPN service on the gateway, and ask users to reconnect.",
+      "expected_sources": [
+        "NX-2026-00129",
+        "auto_NX-2026-00129.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-10",
+      "question": "A laptop can't connect to the office wifi. What are the steps?",
+      "ground_truth": "Check the wifi settings on the device (nmcli device wifi list), forget the office network and reconnect (nmcli device disconnect wlan0, then nmcli device wifi connect with the SSID and password), and verify the office wifi network configuration.",
+      "expected_sources": [
+        "NX-2026-00012",
+        "auto_NX-2026-00012.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-11",
+      "question": "Nobody can send or receive email. How do we troubleshoot the mail server?",
+      "ground_truth": "Check the mail server status and logs (sudo systemctl status postfix), verify network connectivity to it (ping), review the network configuration (/etc/network/interfaces), and restart postfix if it is not working.",
+      "expected_sources": [
+        "NX-2026-00017",
+        "auto_NX-2026-00017.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "net-12",
+      "question": "A network cable is damaged. How do we resolve the connectivity problem?",
+      "ground_truth": "Inspect the cable for visible damage, replace it with a new cable, and test the connection, for example by pinging the gateway.",
+      "expected_sources": [
+        "NX-2026-00020",
+        "auto_NX-2026-00020.md"
+      ],
+      "category": "network"
+    },
+    {
+      "id": "hw-01",
+      "question": "A monitor shows a blank screen. What should be checked?",
+      "ground_truth": "The monitor is probably not getting a signal: check the cable connections to the computer, verify the monitor's input source, and test with a different cable or monitor.",
+      "expected_sources": [
+        "NX-2026-00015",
+        "auto_NX-2026-00015.md"
+      ],
+      "category": "hardware"
+    },
+    {
+      "id": "hw-02",
+      "question": "A laptop keeps showing a blue screen. How do we diagnose it?",
+      "ground_truth": "It is likely a hardware fault such as RAM or the hard drive: run the Windows memory diagnostic (mdsched.exe), check the disk with 'chkdsk /f /r', and replace the faulty component if one is confirmed.",
+      "expected_sources": [
+        "NX-2026-00063",
+        "auto_NX-2026-00063.md"
+      ],
+      "category": "hardware"
+    },
+    {
+      "id": "hw-03",
+      "question": "A desktop has no power because the power cord is damaged. What do we do?",
+      "ground_truth": "Inspect the power cord for damage, replace it with a new one, and check that the hardware powers on.",
+      "expected_sources": [
+        "NX-2026-00021",
+        "auto_NX-2026-00021.md"
+      ],
+      "category": "hardware"
+    },
+    {
+      "id": "hw-04",
+      "question": "The shift key on a keyboard isn't working. How do we fix it?",
+      "ground_truth": "Inspect the keyboard around the shift key for debris, clean it with compressed air, test the key, and replace the keyboard if it still fails.",
+      "expected_sources": [
+        "NX-2026-00018",
+        "auto_NX-2026-00018.md"
+      ],
+      "category": "hardware"
+    },
+    {
+      "id": "sec-01",
+      "question": "An employee's swipe card won't open the office door. How is it handled?",
+      "ground_truth": "Check the card's status in the access control system, test the card on a different reader, and re-register (re-activate) the card if it is inactive.",
+      "expected_sources": [
+        "NX-2026-00009",
+        "auto_NX-2026-00009.md"
+      ],
+      "category": "security"
+    },
+    {
+      "id": "sec-02",
+      "question": "Someone found an unidentified object at the office entrance. What is the procedure?",
+      "ground_truth": "Treat it as a possible security or safety hazard: set up a perimeter around the object, notify security personnel or emergency services, and document the location; in the recorded case the object was examined and found to be a false alarm.",
+      "expected_sources": [
+        "NX-2026-00068",
+        "NX-2026-00071"
+      ],
+      "category": "security"
+    },
+    {
+      "id": "sw-01",
+      "question": "A report shows unrecognised characters. How do we fix it?",
+      "ground_truth": "It is an encoding problem in report generation: check the report system's encoding settings, set them to UTF-8, and regenerate the report.",
+      "expected_sources": [
+        "NX-2026-00007",
+        "auto_NX-2026-00007.md"
+      ],
+      "category": "software"
+    },
+    {
+      "id": "sw-02",
+      "question": "An application crashed and won't come up because its event loop was closed. What are the steps?",
+      "ground_truth": "Restart the application service (systemctl restart application.service), check the application log for errors before the crash (tail -n 100 /var/log/application.log), and monitor system resources for exhaustion.",
+      "expected_sources": [
+        "NX-2026-00061",
+        "auto_NX-2026-00061.md"
+      ],
+      "category": "software"
+    },
+    {
+      "id": "sw-03",
+      "question": "An application exits with no error message. How should it be fixed?",
+      "ground_truth": "An unhandled exception closes the event loop: review the application log for errors, add error handling (try/except) around the critical code, and test the application again.",
+      "expected_sources": [
+        "NX-2026-00016",
+        "auto_NX-2026-00016.md"
+      ],
+      "category": "software"
+    },
+    {
+      "id": "oth-01",
+      "question": "The office has run out of stationery. How is that ticket resolved?",
+      "ground_truth": "Check the inventory of stationery supplies and order the needed supplies.",
+      "expected_sources": [
+        "NX-2026-00010",
+        "auto_NX-2026-00010.md"
+      ],
+      "category": "other"
+    }
+  ]
+}
